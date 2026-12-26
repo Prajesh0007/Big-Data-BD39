@@ -1,0 +1,23 @@
+1. Does merging help? SCDA-III, 8 time slices, micro-batch 1000, accuracy on the whole stream
+  electricity {'mean': 0.8367, 'last slice only': 0.8207, 'no merge': 0.8124}
+  airlines {'mean': 0.5778, 'last slice only': 0.5772, 'no merge': 0.5773}
+  sea {'mean': 0.9904, 'last slice only': 0.9863, 'no merge': 0.9851}
+  hyperplane {'mean': 0.9328, 'last slice only': 0.9281, 'no merge': 0.923}
+2. Scaling features with the first 10% only (no look-ahead)
+  electricity {'mixture K=1': 0.8796, 'mixture K=8': 0.8617} SCDA-III 0.8593
+  airlines {'mixture K=1': 0.6637, 'mixture K=8': 0.6626} SCDA-III 0.5756
+3. All 27 learning-rate settings, 8 partitions (not only the chosen one)
+  electricity worst 0.8529 median 0.8551 best 0.8625
+  airlines worst 0.6436 median 0.6567 best 0.6658
+  sea worst 0.9922 median 0.9925 best 0.9927
+  hyperplane worst 0.9395 median 0.941 best 0.944
+4. Synthetic streams with seeds never used for design or tuning (1-5)
+  sea mean [SCDA-III, mixture K=1, mixture K=8] [0.9943, 0.9955, 0.9924] | mixture K=8 beats SCDA-III on 0 of 5 seeds
+  hyperplane mean [SCDA-III, mixture K=1, mixture K=8] [0.9293, 0.9364, 0.9304] | mixture K=8 beats SCDA-III on 2 of 5 seeds
+5. Mixture with its three SCDA experts muted, accuracy at K=1 and K=8
+  electricity [0.8655, 0.852]
+  airlines [0.6665, 0.6658]
+  sea [0.9942, 0.9887]
+  hyperplane [0.947, 0.9439]
+6. Is Airlines in time order?
+  day changes 30 | clock goes back within a day 36 times in 539383 rows

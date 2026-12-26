@@ -1,0 +1,5 @@
+data/
+__pycache__/
+research_notes/
+reports/
+*.log

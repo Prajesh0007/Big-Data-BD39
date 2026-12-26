@@ -1,0 +1,26 @@
+{
+  "electricity": {
+    "C": 10.0,
+    "lr_rff": 8.0,
+    "lr_lin": 0.2,
+    "eta": 1.0
+  },
+  "airlines": {
+    "C": 100.0,
+    "lr_rff": 8.0,
+    "lr_lin": 0.05,
+    "eta": 0.3
+  },
+  "sea": {
+    "C": 100.0,
+    "lr_rff": 8.0,
+    "lr_lin": 0.2,
+    "eta": 0.05
+  },
+  "hyperplane": {
+    "C": 100.0,
+    "lr_rff": 8.0,
+    "lr_lin": 0.2,
+    "eta": 1.0
+  }
+}

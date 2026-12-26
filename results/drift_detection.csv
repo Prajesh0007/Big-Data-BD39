@@ -1,0 +1,13 @@
+stream,noise,signal,detected,drifts,false_alarms
+threshold,0.0,error,28,45,0
+threshold,0.0,spread,24,45,1
+threshold,0.1,error,4,45,1
+threshold,0.1,spread,0,45,0
+rotation,0.0,error,41,45,0
+rotation,0.0,spread,17,45,0
+rotation,0.1,error,33,45,1
+rotation,0.1,spread,1,45,3
+none,0.0,error,0,0,1
+none,0.0,spread,0,0,5
+none,0.1,error,0,0,3
+none,0.1,spread,0,0,4
