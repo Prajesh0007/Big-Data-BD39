@@ -1,0 +1,48 @@
+tuned electricity: C=10.0 gamma=0.5 (prefix accuracy 0.816)
+tuned airlines: C=100.0 gamma=1.0 (prefix accuracy 0.602)
+tuned sea: C=100.0 gamma=0.1 (prefix accuracy 0.986)
+tuned hyperplane: C=100.0 gamma=0.1 (prefix accuracy 0.932)
+{'data': 'electricity', 'rows': 45312, 'majority': np.float64(0.5754546257062146), 'previous_label': np.float64(0.8533027300214076), 'StreamSVM': 0.462305790960452, 'SCDA-I': 0.8570577330508474, 'SCDA-II': 0.8489141949152542, 'SCDA-III': 0.8472810734463276}
+electricity K 1 rr {'enclose': 0.8473, 'recentre': 0.8473, 'mean': 0.8473, 'recency': 0.8473}
+electricity K 1 block {'enclose': 0.8473, 'recentre': 0.8473, 'mean': 0.8473, 'recency': 0.8473}
+electricity K 2 rr {'enclose': 0.541, 'recentre': 0.804, 'mean': 0.8052, 'recency': 0.807}
+electricity K 2 block {'enclose': 0.5933, 'recentre': 0.8573, 'mean': 0.8573, 'recency': 0.8598}
+electricity K 4 rr {'enclose': 0.5743, 'recentre': 0.7664, 'mean': 0.7678, 'recency': 0.7711}
+electricity K 4 block {'enclose': 0.5658, 'recentre': 0.8426, 'mean': 0.844, 'recency': 0.8429}
+electricity K 8 rr {'enclose': 0.6033, 'recentre': 0.7374, 'mean': 0.7351, 'recency': 0.7238}
+electricity K 8 block {'enclose': 0.5894, 'recentre': 0.8302, 'mean': 0.8367, 'recency': 0.8314}
+electricity K 16 rr {'enclose': 0.6164, 'recentre': 0.7145, 'mean': 0.7127, 'recency': 0.697}
+electricity K 16 block {'enclose': 0.4681, 'recentre': 0.7828, 'mean': 0.8132, 'recency': 0.792}
+{'data': 'airlines', 'rows': 539383, 'majority': np.float64(0.5545577076029463), 'previous_label': np.float64(0.5805125124679726), 'StreamSVM': 0.4318007797798596, 'SCDA-I': 0.5840821827903364, 'SCDA-II': 0.5764605113620562, 'SCDA-III': 0.5779807669133065}
+airlines K 1 rr {'enclose': 0.578, 'recentre': 0.578, 'mean': 0.578, 'recency': 0.578}
+airlines K 1 block {'enclose': 0.578, 'recentre': 0.578, 'mean': 0.578, 'recency': 0.578}
+airlines K 2 rr {'enclose': 0.5601, 'recentre': 0.5691, 'mean': 0.5692, 'recency': 0.5697}
+airlines K 2 block {'enclose': 0.5328, 'recentre': 0.5778, 'mean': 0.5783, 'recency': 0.5782}
+airlines K 4 rr {'enclose': 0.5425, 'recentre': 0.5592, 'mean': 0.5588, 'recency': 0.5594}
+airlines K 4 block {'enclose': 0.5377, 'recentre': 0.5777, 'mean': 0.5778, 'recency': 0.5773}
+airlines K 8 rr {'enclose': 0.5593, 'recentre': 0.5506, 'mean': 0.5511, 'recency': 0.5504}
+airlines K 8 block {'enclose': 0.5477, 'recentre': 0.5768, 'mean': 0.5778, 'recency': 0.5779}
+airlines K 16 rr {'enclose': 0.5569, 'recentre': 0.5453, 'mean': 0.5461, 'recency': 0.5458}
+airlines K 16 block {'enclose': 0.5506, 'recentre': 0.5762, 'mean': 0.5787, 'recency': 0.5783}
+{'data': 'sea', 'rows': 100000, 'majority': np.float64(0.64271), 'previous_label': np.float64(0.5512455124551245), 'StreamSVM': 0.6427, 'SCDA-I': 0.99267, 'SCDA-II': 0.99245, 'SCDA-III': 0.99379}
+sea K 1 rr {'enclose': 0.9938, 'recentre': 0.9938, 'mean': 0.9938, 'recency': 0.9938}
+sea K 1 block {'enclose': 0.9938, 'recentre': 0.9938, 'mean': 0.9938, 'recency': 0.9938}
+sea K 2 rr {'enclose': 0.917, 'recentre': 0.993, 'mean': 0.9934, 'recency': 0.9931}
+sea K 2 block {'enclose': 0.9151, 'recentre': 0.9917, 'mean': 0.9918, 'recency': 0.9919}
+sea K 4 rr {'enclose': 0.9095, 'recentre': 0.9911, 'mean': 0.9918, 'recency': 0.9922}
+sea K 4 block {'enclose': 0.9013, 'recentre': 0.992, 'mean': 0.9911, 'recency': 0.9919}
+sea K 8 rr {'enclose': 0.9066, 'recentre': 0.9892, 'mean': 0.9907, 'recency': 0.988}
+sea K 8 block {'enclose': 0.9231, 'recentre': 0.9917, 'mean': 0.9904, 'recency': 0.9911}
+sea K 16 rr {'enclose': 0.909, 'recentre': 0.989, 'mean': 0.9885, 'recency': 0.9874}
+sea K 16 block {'enclose': 0.8755, 'recentre': 0.9863, 'mean': 0.9859, 'recency': 0.9833}
+{'data': 'hyperplane', 'rows': 100000, 'majority': np.float64(0.50086), 'previous_label': np.float64(0.4963249632496325), 'StreamSVM': 0.58534, 'SCDA-I': 0.93415, 'SCDA-II': 0.93419, 'SCDA-III': 0.93949}
+hyperplane K 1 rr {'enclose': 0.9395, 'recentre': 0.9395, 'mean': 0.9395, 'recency': 0.9395}
+hyperplane K 1 block {'enclose': 0.9395, 'recentre': 0.9395, 'mean': 0.9395, 'recency': 0.9395}
+hyperplane K 2 rr {'enclose': 0.8969, 'recentre': 0.9327, 'mean': 0.9326, 'recency': 0.9322}
+hyperplane K 2 block {'enclose': 0.9131, 'recentre': 0.9385, 'mean': 0.9384, 'recency': 0.9388}
+hyperplane K 4 rr {'enclose': 0.8848, 'recentre': 0.9307, 'mean': 0.9308, 'recency': 0.9304}
+hyperplane K 4 block {'enclose': 0.8985, 'recentre': 0.9365, 'mean': 0.9357, 'recency': 0.9353}
+hyperplane K 8 rr {'enclose': 0.8837, 'recentre': 0.9288, 'mean': 0.9298, 'recency': 0.9292}
+hyperplane K 8 block {'enclose': 0.8782, 'recentre': 0.9312, 'mean': 0.9328, 'recency': 0.9314}
+hyperplane K 16 rr {'enclose': 0.8133, 'recentre': 0.9241, 'mean': 0.9275, 'recency': 0.9215}
+hyperplane K 16 block {'enclose': 0.8598, 'recentre': 0.9273, 'mean': 0.9302, 'recency': 0.9269}

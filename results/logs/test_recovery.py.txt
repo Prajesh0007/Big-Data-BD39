@@ -1,0 +1,3 @@
+Deleted /bd39/checkpoints/electricity-b500-k4-block-v3-mean-m4-error
+Deleted /bd39/checkpoints/electricity-b500-k4-block-v3-mean-m4-error
+recovery check passed: batch 3 replayed, predictions identical

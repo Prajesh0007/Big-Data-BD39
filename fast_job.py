@@ -20,7 +20,7 @@ import data
 import fast
 from spark_job import HERE, ROOT, fs_of, hdfs, save_state
 
-OUT = HERE / "results"
+OUT = HERE / "results" / "tables"
 CACHE = Path.home() / ".cache" / "bd39" / "streams"
 
 

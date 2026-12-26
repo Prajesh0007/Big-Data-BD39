@@ -1,0 +1,3 @@
+{'trial': 1, 'records_per_s': 78142, 'accuracy': 0.9186}
+{'trial': 2, 'records_per_s': 125900, 'accuracy': 0.9186}
+{'trial': 3, 'records_per_s': 128032, 'accuracy': 0.9186}

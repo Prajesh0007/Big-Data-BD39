@@ -1,0 +1,5 @@
+label,batch error rate,disagreement between partitions
+threshold no noise,28,24
+threshold 10% noise,4,0
+rotation no noise,41,17
+rotation 10% noise,33,1

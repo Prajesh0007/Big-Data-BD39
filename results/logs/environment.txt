@@ -1,0 +1,10 @@
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+CPU(s):                                  20
+Model name:                              13th Gen Intel(R) Core(TM) i9-13900H
+               total        used        free      shared  buff/cache   available
+Mem:           7.6Gi       1.4Gi       4.3Gi       3.6Mi       2.0Gi       6.2Gi
+openjdk version "17.0.21.1" 2026-11-17
+Hadoop 3.5.0
+Python 3.11.18
+pyspark 3.5.10 numpy 2.4.6 pandas 2.3.3 pyarrow 27.0.0
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0

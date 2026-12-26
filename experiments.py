@@ -14,7 +14,7 @@ import pandas as pd
 import data
 import scda
 
-OUT = Path(__file__).parent / "results"
+OUT = Path(__file__).parent / "results" / "tables"
 RULES = ["enclose", "recentre", "mean", "recency"]
 PARTS = [1, 2, 4, 8, 16]
 BATCH = 1000
@@ -47,7 +47,7 @@ def independent(X, y, rff, C, K):
 
 
 def accuracy():
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     params = tune()
     baselines, sweep, settings = [], [], []
     for name in data.NAMES:
@@ -137,7 +137,7 @@ def plots():
         axes[0][0].legend(title=group, fontsize=8)
         fig.suptitle(title)
         fig.tight_layout()
-        fig.savefig(OUT / path, dpi=150)
+        fig.savefig(OUT.parent / "figures" / path, dpi=150)
 
     sweep = pd.read_csv(OUT / "partitions.csv")
     for how in ("rr", "block"):

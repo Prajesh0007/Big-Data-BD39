@@ -1,0 +1,13 @@
+enclose  rr    acc=0.478
+enclose  block acc=0.467
+enclose  skew  acc=0.515
+recentre rr    acc=0.605
+recentre block acc=0.613
+recentre skew  acc=0.658
+mean     rr    acc=0.635
+mean     block acc=0.600
+mean     skew  acc=0.657
+recency  rr    acc=0.647
+recency  block acc=0.590
+recency  skew  acc=0.672
+all checks passed

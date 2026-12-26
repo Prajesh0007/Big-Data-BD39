@@ -1,0 +1,26 @@
+{'engine': 'one process', 'partitions': 1, 'trial': 0, 'rows': 2000000, 'accuracy': 0.918557, 'seconds': 18.418973650999988, 'records_per_s': 108583.68321143766}
+{'engine': 'spark', 'partitions': 1, 'trial': 0, 'rows': 2000000, 'accuracy': 0.918557, 'seconds': 31.305512001999887, 'records_per_s': 63886.513016373414}
+{'engine': 'spark', 'partitions': 2, 'trial': 0, 'rows': 2000000, 'accuracy': 0.918463, 'seconds': 19.775982975000034, 'records_per_s': 101132.77314853658}
+{'engine': 'spark', 'partitions': 4, 'trial': 0, 'rows': 2000000, 'accuracy': 0.9184585, 'seconds': 17.370105129999956, 'records_per_s': 115140.35090932147}
+{'engine': 'spark', 'partitions': 8, 'trial': 0, 'rows': 2000000, 'accuracy': 0.9180355, 'seconds': 17.1296257219999, 'records_per_s': 116756.78339144109}
+{'engine': 'spark', 'partitions': 16, 'trial': 0, 'rows': 2000000, 'accuracy': 0.917162, 'seconds': 15.21296348299984, 'records_per_s': 131466.82447735823}
+{'engine': 'one process', 'partitions': 1, 'trial': 1, 'rows': 2000000, 'accuracy': 0.918557, 'seconds': 20.57219735400008, 'records_per_s': 97218.58902987423}
+{'engine': 'spark', 'partitions': 1, 'trial': 1, 'rows': 2000000, 'accuracy': 0.918557, 'seconds': 34.49193394199983, 'records_per_s': 57984.57121491404}
+{'engine': 'spark', 'partitions': 2, 'trial': 1, 'rows': 2000000, 'accuracy': 0.918463, 'seconds': 26.874391050999975, 'records_per_s': 74420.29090834345}
+{'engine': 'spark', 'partitions': 4, 'trial': 1, 'rows': 2000000, 'accuracy': 0.9184585, 'seconds': 15.792735328999925, 'records_per_s': 126640.50643129786}
+{'engine': 'spark', 'partitions': 8, 'trial': 1, 'rows': 2000000, 'accuracy': 0.9180355, 'seconds': 11.834843689000081, 'records_per_s': 168992.5150307565}
+{'engine': 'spark', 'partitions': 16, 'trial': 1, 'rows': 2000000, 'accuracy': 0.917162, 'seconds': 17.537657144999912, 'records_per_s': 114040.3181259711}
+{'engine': 'one process', 'partitions': 1, 'trial': 2, 'rows': 2000000, 'accuracy': 0.918557, 'seconds': 29.447567916000025, 'records_per_s': 67917.32362092019}
+{'engine': 'spark', 'partitions': 1, 'trial': 2, 'rows': 2000000, 'accuracy': 0.918557, 'seconds': 29.58964829899992, 'records_per_s': 67591.20553885045}
+{'engine': 'spark', 'partitions': 2, 'trial': 2, 'rows': 2000000, 'accuracy': 0.918463, 'seconds': 16.546871154999963, 'records_per_s': 120868.77218450213}
+{'engine': 'spark', 'partitions': 4, 'trial': 2, 'rows': 2000000, 'accuracy': 0.9184585, 'seconds': 11.507285700000011, 'records_per_s': 173802.93251952526}
+{'engine': 'spark', 'partitions': 8, 'trial': 2, 'rows': 2000000, 'accuracy': 0.9180355, 'seconds': 9.294516806999809, 'records_per_s': 215180.63192846955}
+{'engine': 'spark', 'partitions': 16, 'trial': 2, 'rows': 2000000, 'accuracy': 0.917162, 'seconds': 8.325717571000041, 'records_per_s': 240219.53458598652}
+                        accuracy  records_per_s
+engine      partitions                         
+one process 1           0.918557   97218.589030
+spark       1           0.918557   63886.513016
+            2           0.918463  101132.773149
+            4           0.918458  126640.506431
+            8           0.918036  168992.515031
+            16          0.917162  131466.824477

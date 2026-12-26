@@ -1,4 +1,4 @@
-"""Checks of the assumptions behind the reported numbers. Run: ./run.sh audit.py  (writes results/audit.txt)"""
+"""Checks of the assumptions behind the reported numbers. Run: ./run.sh audit.py  (writes results/tables/audit.txt)"""
 import itertools
 import json
 import shutil
@@ -13,8 +13,8 @@ import fast_experiments as fe
 import scda
 
 HERE = Path(__file__).parent
-par = json.loads((HERE / "results" / "params.json").read_text())
-chosen = json.loads((HERE / "results" / "fast_params.json").read_text())
+par = json.loads((HERE / "results" / "tables" / "params.json").read_text())
+chosen = json.loads((HERE / "results" / "tables" / "fast_params.json").read_text())
 lines = []
 
 
@@ -110,4 +110,4 @@ day, clock = raw[:, 1], raw[:, 2]
 say("  day changes", int((np.diff(day) != 0).sum()), "| clock goes back within a day",
     int(((np.diff(clock) < 0) & (np.diff(day) == 0)).sum()), "times in", len(y), "rows")
 
-(HERE / "results" / "audit.txt").write_text("\n".join(lines) + "\n")
+(HERE / "results" / "tables" / "audit.txt").write_text("\n".join(lines) + "\n")
