@@ -264,7 +264,7 @@ bullets("Labels are mapped to -1 and +1.",
         "Numeric inputs are scaled to [-1, 1] with each stream's minimum and maximum. This looks ahead slightly; scaling with the first 10% only did not lower accuracy.",
         "Records keep their original order. Airlines is in time order apart from 36 small steps back in 539,383 rows.",
         "Categorical values are encoded only from labels seen earlier.",
-        "Each micro-batch is written as parquet files and uploaded to HDFS.", style="List Number")
+        "Each micro-batch is written as parquet files and uploaded to HDFS.")
 
 # ------------------------------------------------------------------ 5
 H1("5. Experimental setup")
@@ -284,9 +284,10 @@ table("Metrics", [["Metric", "Meaning"], ["Accuracy", "Share of correct predicti
 H2("5.2 How to run")
 code("./setup.sh\n./run.sh data.py\n./run.sh experiments.py accuracy\n./run.sh experiments.py spark\n"
      "./run.sh drift_experiments.py\n./run.sh fast_experiments.py\n./run.sh fast_experiments.py spark\n"
-     "./run.sh audit.py\n./run.sh speed_scda.py\n./run.sh make_figures.py")
+     "./run.sh audit.py\n./run.sh speed_scda.py\n./run.sh make_figures.py\npython build_report.py <commit>")
 H2("5.3 Correctness checks")
-T("Three test programs check the code. Their actual output from the final run is:")
+T("Three test programs check the code. Their actual output from the final run is shown below. They use small "
+  "random inputs, so the accuracies they print are not project results.")
 for name in ("test_scda.py", "test_fast.py", "test_recovery.py"):
     lines = [l for l in (LOG / f"{name}.txt").read_text().splitlines() if l.strip()]
     code(f"$ ./run.sh {name}\n" + "\n".join(lines[-4:]))
