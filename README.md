@@ -22,19 +22,22 @@ Needs Linux or WSL with Hadoop (HDFS configured), Java 17 and GCC. From the proj
 ./run.sh audit.py                 # checks of the assumptions behind the numbers
 ./run.sh speed_scda.py            # one-process SCDA speed
 ./run.sh make_figures.py          # all report charts
-python build_report.py <commit>   # Word report (needs python-docx)
+python report/build_report.py <commit>   # Word report (needs python-docx)
 ```
 
-## Files
+## Layout
+
+`run.sh` finds a script by its name in the code folders.
 
 | Path | Contents |
 |---|---|
-| `scda.py` | SCDA-I/II/III, StreamSVM, merge rules |
-| `spark_job.py` | distributed SCDA with HDFS checkpoints |
-| `kernel.c`, `fast.py`, `fast_job.py` | the expert mixture |
-| `split_learners.py` | the same learners, split across Spark tasks instead of the data |
-| `data.py` | the four streams |
+| `src/` | SCDA (`scda.py`), data streams, distributed SCDA with HDFS checkpoints (`spark_job.py`), the expert mixture (`kernel.c`, `fast.py`, `fast_job.py`), learner split (`split_learners.py`) |
+| `experiments/` | the scripts that produce `results/tables/`, including the assumption checks (`audit.py`) |
+| `tests/` | the three test programs |
+| `report/` | chart and Word report builders |
 | `results/` | `tables/`, `figures/`, chart `values/`, run output `logs/` |
+| `docs/`, `assets/` | the report and the logo on its cover |
+| `data/` | downloaded datasets, not committed |
 
 ## Main results
 

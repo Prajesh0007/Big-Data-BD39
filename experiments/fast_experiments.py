@@ -15,7 +15,7 @@ import data
 import fast
 import scda
 
-OUT = Path(__file__).parent / "results" / "tables"
+OUT = Path(__file__).resolve().parents[1] / "results" / "tables"
 
 
 def stream(name):

@@ -25,7 +25,7 @@ import scda
 
 HERE = Path(__file__).parent
 ROOT = "/bd39"  # HDFS folder
-PARAMS = HERE / "results" / "tables" / "params.json"  # C and gamma chosen by experiments.py
+PARAMS = HERE.parent / "results" / "tables" / "params.json"  # C and gamma chosen by experiments.py
 OUT = "pid int, n long, errors long, ball binary, seq binary, pred binary, rss_mb double"
 
 

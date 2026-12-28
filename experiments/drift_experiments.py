@@ -13,7 +13,7 @@ import pandas as pd
 import data
 import scda
 
-OUT = Path(__file__).parent / "results" / "tables"
+OUT = Path(__file__).resolve().parents[1] / "results" / "tables"
 K, SEGMENT, SEGMENTS, ROUNDS = 8, 10_000, 10, 8
 
 

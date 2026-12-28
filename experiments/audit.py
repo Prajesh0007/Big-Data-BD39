@@ -12,7 +12,8 @@ import fast
 import fast_experiments as fe
 import scda
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[1]
+SRC = Path(fast.__file__).parent
 par = json.loads((HERE / "results" / "tables" / "params.json").read_text())
 chosen = json.loads((HERE / "results" / "tables" / "fast_params.json").read_text())
 lines = []
@@ -92,7 +93,7 @@ for name in ("sea", "hyperplane"):
 
 say("5. Mixture with its three SCDA experts muted, accuracy at K=1 and K=8")
 muted = Path(tempfile.mkdtemp())
-source = (HERE / "kernel.c").read_text()
+source = (SRC / "kernel.c").read_text()
 line = "vote[e] = a >= 0 ? 1 : -1;"
 assert line in source
 (muted / "kernel.c").write_text(source.replace(line, "vote[e] = 0;"))
@@ -101,7 +102,7 @@ for name in data.NAMES:
     X, cat, cards, y = fe.stream(name)
     model = fast.Model(X.shape[1], cards, **chosen[name])
     say(" ", name, [score(fast.simulate(model, X, cat, y, K, 1000)[0], y) for K in (1, 8)])
-fast.HERE, fast._lib = HERE, None
+fast.HERE, fast._lib = SRC, None
 shutil.rmtree(muted)
 
 say("6. Is Airlines in time order?")

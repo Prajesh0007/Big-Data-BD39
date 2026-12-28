@@ -23,4 +23,11 @@ if [ "$1" = spark_job.py ] || [ "$1" = test_recovery.py ] || [ "$2" = spark ]; t
   # after a crash damaged files can keep HDFS in safe mode for ever: say so instead of hanging
   [ -n "$ready" ] || { echo "HDFS is still in safe mode; check: hdfs fsck /" >&2; exit 1; }
 fi
+# scripts are named without their folder: ./run.sh test_scda.py
+export PYTHONPATH="$PWD/src:$PWD/experiments${PYTHONPATH:+:$PYTHONPATH}"
+script=$1
+for d in src experiments tests report; do
+  if [ -f "$d/$1" ]; then script="$d/$1"; fi
+done
+if [ $# -gt 0 ]; then shift; set -- "$script" "$@"; fi
 exec "$PYSPARK_PYTHON" "$@"

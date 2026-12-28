@@ -14,7 +14,7 @@ import pandas as pd
 import data
 import scda
 
-OUT = Path(__file__).parent / "results" / "tables"
+OUT = Path(__file__).resolve().parents[1] / "results" / "tables"
 RULES = ["enclose", "recentre", "mean", "recency"]
 PARTS = [1, 2, 4, 8, 16]
 BATCH = 1000

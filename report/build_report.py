@@ -1,4 +1,4 @@
-"""Builds the Word report from the project's result files.  python build_report.py <commit> [out.docx]"""
+"""Builds the Word report from the project's result files.  python report/build_report.py <commit> [out.docx]"""
 import json
 import re
 import sys
@@ -6,13 +6,14 @@ from pathlib import Path
 
 import docx
 import pandas as pd
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
-P = Path(__file__).resolve().parent
+P = Path(__file__).resolve().parents[1]
 R, FIG, LOG = P / "results" / "tables", P / "results" / "figures", P / "results" / "logs"
 commit = sys.argv[1]
 out = sys.argv[2] if len(sys.argv) > 2 else str(P / "docs" / "BD39_Project_Report.docx")
@@ -72,11 +73,76 @@ sec.page_width, sec.page_height = Inches(8.27), Inches(11.69)
 for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
     setattr(sec, side, Inches(0.9))
 normal = d.styles["Normal"]
-normal.font.name, normal.font.size = "Calibri", Pt(11)
-normal.paragraph_format.space_after = Pt(6)
-for style, size in (("Heading 1", 14), ("Heading 2", 12)):
-    h = d.styles[style]
-    h.font.name, h.font.size, h.font.color.rgb = "Calibri", Pt(size), RGBColor(0x1F, 0x3A, 0x5F)
+normal.font.name, normal.font.size = "Times New Roman", Pt(12)
+normal.paragraph_format.space_after = Pt(10)
+normal.paragraph_format.line_spacing = 1.5
+BLACK = RGBColor(0, 0, 0)
+def font(style, size, bold=None):
+    """One typeface, always black; the theme fonts and colours of the default template are removed."""
+    s = d.styles[style]
+    s.font.name, s.font.size, s.font.color.rgb = "Times New Roman", Pt(size), BLACK
+    if bold is not None:
+        s.font.bold = bold
+    fonts = s.element.rPr.rFonts
+    for a in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
+        fonts.attrib.pop(qn("w:" + a), None)
+    fonts.set(qn("w:eastAsia"), "Times New Roman")
+
+
+font("Normal", 12)
+font("Heading 1", 14, True)
+font("Heading 2", 12, True)
+for name in ("List Bullet", "List Number"):
+    font(name, 12)
+    d.styles[name].paragraph_format.space_after = Pt(5)
+for name, before, after in (("Heading 1", 22, 12), ("Heading 2", 16, 8)):
+    d.styles[name].paragraph_format.space_before = Pt(before)
+    d.styles[name].paragraph_format.space_after = Pt(after)
+    d.styles[name].paragraph_format.line_spacing = 1.3
+for level, indent in ((1, 0.0), (2, 0.3)):
+    s = d.styles.add_style(f"toc {level}", WD_STYLE_TYPE.PARAGRAPH)
+    s.element.get_or_add_rPr().get_or_add_rFonts()
+    font(f"toc {level}", 11, level == 1)
+    s.paragraph_format.left_indent, s.paragraph_format.space_after = Inches(indent), Pt(0)
+    s.paragraph_format.line_spacing = 1.0
+    s.paragraph_format.tab_stops.add_tab_stop(Inches(6.4), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+
+# black border on every page
+border = OxmlElement("w:pgBorders")
+border.set(qn("w:offsetFrom"), "page")
+for side in ("top", "left", "bottom", "right"):
+    e = OxmlElement("w:" + side)
+    for k, v in (("val", "single"), ("sz", "12"), ("space", "24"), ("color", "000000")):
+        e.set(qn("w:" + k), v)
+    border.append(e)
+sec._sectPr.find(qn("w:pgMar")).addnext(border)
+sec.different_first_page_header_footer = True  # no page number on the cover
+
+# IEEE-style numbered citations, numbered in order of first use
+SOURCES = {
+    "hu": 'L. Hu, W. Li, Y. Lu, and C. Hu, "Scalable concept drift adaptation for stream data mining," Complex & Intelligent Systems, vol. 10, no. 5, pp. 6725-6743, 2024, doi: 10.1007/s40747-024-01524-x.',
+    "survey": 'J. Gama, I. Žliobaitė, A. Bifet, M. Pechenizkiy, and A. Bouchachia, "A survey on concept drift adaptation," ACM Computing Surveys, vol. 46, no. 4, pp. 1-37, 2014, doi: 10.1145/2523813.',
+    "preq": 'J. Gama, R. Sebastião, and P. P. Rodrigues, "On evaluating stream learning algorithms," Machine Learning, vol. 90, no. 3, pp. 317-346, 2013, doi: 10.1007/s10994-012-5320-9.',
+    "zhang": 'B. Zhang, J. Lu, Y. Song, and G. Zhang, "A multistream concept drift handling framework via data sharing," IEEE Trans. Cybernetics, vol. 55, no. 12, pp. 5989-6000, 2025, doi: 10.1109/TCYB.2025.3605663.',
+    "wang": 'K. Wang, J. Lu, and A. Liu, "Adaptive information fusion-based concept drift learning for evolving multiple data streams," IEEE Trans. Knowledge and Data Engineering, vol. 37, no. 12, pp. 6863-6876, 2025, doi: 10.1109/TKDE.2025.3610184.',
+    "chen": 'X. Chen, S. Wang, T. Zhang, G. Yang, and Y. Yang, "Virtual concept drift detection and adaptation in federated data stream learning," Int. J. Data Science and Analytics, vol. 21, no. 1, art. 46, 2025, doi: 10.1007/s41060-025-00953-2.',
+    "tsang": 'I. W. Tsang, J. T. Kwok, and P.-M. Cheung, "Core vector machines: Fast SVM training on very large data sets," J. Machine Learning Research, vol. 6, pp. 363-392, 2005.',
+    "hedge": 'Y. Freund and R. E. Schapire, "A decision-theoretic generalization of on-line learning and an application to boosting," J. Computer and System Sciences, vol. 55, no. 1, pp. 119-139, 1997, doi: 10.1006/jcss.1997.1504.',
+    "cervantes": 'J. Cervantes, X. Li, W. Yu, and K. Li, "Support vector machine classification for large data sets via minimum enclosing ball clustering," Neurocomputing, vol. 71, no. 4-6, pp. 611-619, 2008, doi: 10.1016/j.neucom.2007.07.028.',
+    "liu": 'F. Liu, X. Huang, Y. Chen, and J. A. K. Suykens, "Random features for kernel approximation: A survey on algorithms, theory, and beyond," IEEE Trans. Pattern Analysis and Machine Intelligence, vol. 44, no. 10, pp. 7128-7148, 2022, doi: 10.1109/TPAMI.2021.3097011.',
+    "zaharia": 'M. Zaharia et al., "Apache Spark: A unified engine for big data processing," Communications of the ACM, vol. 59, no. 11, pp. 56-65, 2016, doi: 10.1145/2934664.',
+    "moa": 'A. Bifet, G. Holmes, R. Kirkby, and B. Pfahringer, "MOA: Massive online analysis," J. Machine Learning Research, vol. 11, pp. 1601-1604, 2010.',
+}
+cited = []
+
+
+def cite(*keys):
+    for k in keys:
+        assert k in SOURCES, k
+        if k not in cited:
+            cited.append(k)
+    return ", ".join(f"[{cited.index(k) + 1}]" for k in keys)
+
 
 # page number in the footer
 foot = sec.footer.paragraphs[0]
@@ -117,15 +183,11 @@ def table(caption, rows, widths):
             c.width = Inches(widths[j])
             c.text = str(v)
             p = c.paragraphs[0]
-            p.paragraph_format.space_after = 0
+            p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.line_spacing = 1.1
             p.paragraph_format.keep_with_next = i < len(rows) - 1
             for r in p.runs:
-                r.font.size, r.bold = Pt(9.5), i == 0
-            if i == 0:
-                shade = OxmlElement("w:shd")
-                shade.set(qn("w:val"), "clear")
-                shade.set(qn("w:fill"), "E3EEFB")
-                c._tc.get_or_add_tcPr().append(shade)
+                r.font.size, r.bold = Pt(10), i == 0
     T()
 
 
@@ -135,26 +197,54 @@ def figure(name, caption, width=6.3):
     p = d.paragraphs[-1]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
-    centre(f"Figure {count['Figure']}. {caption}", size=9.5)
+    centre(f"Figure {count['Figure']}. {caption}", size=10)
 
 
 def code(text):
     for line in text.strip("\n").split("\n"):
         p = d.add_paragraph()
         p.paragraph_format.space_after = 0
+        p.paragraph_format.line_spacing = 1.2
         p.paragraph_format.left_indent = Inches(0.3)
         r = p.add_run(line)
-        r.font.name, r.font.size = "Consolas", Pt(9)
+        r.font.name, r.font.size = "Courier New", Pt(9)
     T()
 
 
 # ------------------------------------------------------------------ cover
-centre("AMRITA VISHWA VIDYAPEETHAM, CHENNAI", True, 13)
-centre("Department of Computer Science and Engineering")
-centre("22AIE312 - Big Data Analytics")
-centre("Project Report", True, 12)
-centre("Distributed Drift-Adaptive Stream Classification on Spark Structured Streaming with SCDA as Baseline", True, 15)
-centre("Team 39:  Prajesh K (CH.SC.U4AIE24055),  Sri Raghava P (CH.SC.U4AIE24081)")
+def cover(text, size, bold=False, before=0, after=12):
+    p = d.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    f = p.paragraph_format
+    f.space_before, f.space_after, f.line_spacing = Pt(before), Pt(after), 1.15
+    r = p.add_run(text)
+    r.bold, r.font.size = bold, Pt(size)
+
+
+d.add_picture(str(P / "assets" / "amrita_chennai_logo.png"), width=Inches(4.6))
+d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+cover("Department of Computer Science and Engineering", 18, before=30, after=24)
+cover("22AIE312 - Big Data Analytics", 15, True)
+cover("Project Report", 14, True, after=36)
+cover("Distributed Drift-Adaptive Stream Classification on Spark Structured Streaming with SCDA as Baseline",
+      20, True, after=60)
+cover("Team 39", 14, True, after=8)
+cover("Prajesh K (CH.SC.U4AIE24055)", 13, after=4)
+cover("Sri Raghava P (CH.SC.U4AIE24081)", 13)
+d.add_page_break()
+
+cover("Table of Contents", 14, True)
+toc = d.add_paragraph()
+for kind, text in (("begin", None), (None, 'TOC \\o "1-2" \\h \\z'), ("separate", None), (None, "Contents"), ("end", None)):
+    r = toc.add_run()._r
+    if kind:
+        e = OxmlElement("w:fldChar")
+        e.set(qn("w:fldCharType"), kind)
+    else:
+        e = OxmlElement("w:instrText" if text.startswith("TOC") else "w:t")
+        e.text = text
+    r.append(e)
+d.add_page_break()
 
 H1("Abstract")
 T("Data that arrives continuously often changes its behaviour over time, which is called concept drift. "
@@ -175,7 +265,7 @@ T("Data that arrives continuously often changes its behaviour over time, which i
 H1("1. Problem ID")
 table("Project identification", [
     ["Item", "Detail"], ["Problem ID", "BD-39"],
-    ["Base paper", "Hu, Li, Lu & Hu, Scalable concept drift adaptation for stream data mining, Complex & Intelligent Systems, 10(5): 6725-6743, 2024. https://doi.org/10.1007/s40747-024-01524-x"],
+    ["Base paper", "Hu, Li, Lu and Hu, Scalable concept drift adaptation for stream data mining, Complex & Intelligent Systems, 2024 " + cite("hu")],
     ["Limitation in base paper", "SCDA is a single-pass, single-learner method. It is not implemented in a distributed stream engine where data arrives across partitions."],
     ["Problem statement", "Run SCDA's enclosing-ball updates in parallel on Spark partitions, merge the partial models at every micro-batch, and study accuracy against throughput."],
     ["Syllabus units", "Unit 3 and Unit 4"]], [1.6, 4.8])
@@ -187,8 +277,8 @@ bullets("Reproduce SCDA on a single learner.", "Build partition-local learners o
 H2("1.2 Background in simple words")
 table("Key terms", [["Term", "Meaning"],
       ["Data stream", "Records that keep arriving and are processed once."],
-      ["Concept drift", "The relation between the inputs and the answer changes over time."],
-      ["Prequential evaluation", "Predict each record first, then learn from its true label."],
+      ["Concept drift", "The relation between the inputs and the answer changes over time " + cite("survey") + "."],
+      ["Prequential evaluation", "Predict each record first, then learn from its true label " + cite("preq") + "."],
       ["Micro-batch", "A small group of records that Spark processes together."],
       ["Partition", "The part of a micro-batch handled by one parallel task."],
       ["Enclosing ball", "A centre and a radius that summarise what the learner has seen."]], [1.8, 4.6])
@@ -197,23 +287,22 @@ table("Key terms", [["Term", "Meaning"],
 H1("2. Related work")
 T("The full survey of 20 articles was submitted separately. The studies closest to this project are:")
 table("Related work", [["Study", "Idea", "What it does not cover"],
-      ["Hu et al. (2024), SCDA", "Ball that can grow, move or shrink as the stream drifts", "One learner; no distributed execution"],
-      ["Rai et al. (2009), StreamSVM", "One-pass SVM through a streaming enclosing ball", "Single machine"],
-      ["Zhang et al. (2025)", "Streams share weighted data to handle drift", "No ball model to merge"],
-      ["Wang et al. (2025), AIF-CD", "Information fusion across multiple drifting streams", "Not run on a stream engine"],
-      ["Chen et al. (2026), FL-HVD", "Virtual drift detection and adaptation in federated learning", "Aggregates models, not balls"],
-      ["Herodotou et al. (2020)", "Local models merged in each Spark micro-batch for a drifting stream", "Does not use SCDA"],
-      ["Lodi et al. (2010)", "Distributed SVM through enclosing-ball core-sets", "Static data, no drift"],
-      ["Notarstefano (2017)", "Distributed core-set method for SVM-type problems", "Static data, no drift"]], [1.7, 2.6, 2.1])
+      ["Hu et al. (2024), SCDA " + cite("hu"), "Ball that can grow, move or shrink as the stream drifts", "One learner; no distributed execution"],
+      ["Zhang et al. (2025) " + cite("zhang"), "Streams share weighted data to handle drift", "No ball model to merge"],
+      ["Wang et al. (2025), AIF-CD " + cite("wang"), "Information fusion across multiple drifting streams", "Not run on a stream engine"],
+      ["Chen et al. (2025), FL-HVD " + cite("chen"), "Virtual drift detection and adaptation in federated learning", "Aggregates models, not balls"],
+      ["Tsang et al. (2005), Core VM " + cite("tsang"), "SVM training as an enclosing-ball problem, using core-sets", "Stored data, no drift"],
+      ["Cervantes et al. (2008) " + cite("cervantes"), "Enclosing-ball clustering to train an SVM on large data", "Static data, no drift"]], [1.7, 2.6, 2.1])
 T("This project therefore does not claim the first per-batch model merge or the first distributed enclosing-ball "
-  "SVM. A quick search found no earlier work that runs SCDA in parallel; this was not a systematic review.")
+  "SVM; earlier work exists on both. Only journal articles are listed here. A quick search found no earlier work "
+  "that runs SCDA in parallel; this was not a systematic review.")
 
 # ------------------------------------------------------------------ 3
 H1("3. Methodology")
 H2("3.1 Block diagram")
 figure("block_pipeline", "Distributed pipeline", 5.4)
 H2("3.2 Base learner: SCDA")
-T("SCDA turns two-class classification into a minimum enclosing ball problem. The ball's centre c is a point in "
+T("SCDA " + cite("hu") + " turns two-class classification into a minimum enclosing ball problem " + cite("tsang") + ". The ball's centre c is a point in "
   "feature space and r is its radius. For a new record x the prediction is the sign of <w, phi(x)>, where w is "
   "the feature part of the centre and phi is the feature map. After the true label y is known, the distance from "
   "the centre to the record is")
@@ -222,17 +311,17 @@ T("Here C is the SVM penalty and s is the squared norm of the slack part of the 
   "same record with the opposite label. SCDA compares both distances with the radius and then grows, moves or "
   "shrinks the ball, or leaves it unchanged. No past record is stored.")
 table("SCDA variants", [["Variant", "What it does when a record does not fit the ball"],
-      ["SCDA-I", "Enlarges the ball in the same way as StreamSVM."],
+      ["SCDA-I", "Enlarges the ball in the same way as StreamSVM, as described in " + cite("hu") + "."],
       ["SCDA-II", "Enlarges the radius as little as possible."],
       ["SCDA-III", "Keeps the radius and moves the centre as little as possible."],
       ["All three", "Shrink the ball when only the mirror point lies inside it."]], [1.3, 5.1])
 H2("3.3 A fixed-size model")
-T("A normal kernel model grows with the data. We replace the kernel by 100 pairs of random Fourier features, "
+T("A normal kernel model grows with the data. We replace the kernel by 100 pairs of random Fourier features " + cite("liu") + ", "
   "which keeps k(x, x) = 1 as SCDA requires. The model is then only w (200 numbers), s and r, about 1.6 KB, "
   "whatever the length of the stream. This small size is what makes it cheap to send between Spark workers.")
 H2("3.4 Distributed execution")
 bullets("Records are written to HDFS as parquet files, one set per micro-batch.",
-        "Spark Structured Streaming reads them and, for each micro-batch, broadcasts the current model.",
+        "Apache Spark " + cite("zaharia") + " Structured Streaming reads them and, for each micro-batch, broadcasts the current model.",
         "The batch is split across K partitions. Each partition predicts and then learns, record by record.",
         "The driver merges the K local models.",
         "The merged model is checkpointed to HDFS before the batch is committed, so a restarted job continues from it.",
@@ -255,7 +344,7 @@ table("The eight experts", [["Expert", "Count", "Idea"],
       ["Logistic learner on random features", "3", "Same features, trained by stochastic gradient descent"],
       ["Linear logistic learner", "1", "Uses the raw inputs"],
       ["Previous label", "1", "Predicts the last answer seen"]], [2.6, 0.7, 3.1])
-T("The Hedge method combines the votes. Each mistake lowers an expert's weight by a fixed factor, and a floor "
+T("The Hedge method " + cite("hedge") + " combines the votes. Each mistake lowers an expert's weight by a fixed factor, and a floor "
   "keeps every expert able to recover after a drift. On Airlines the airline, both airports, flight number and "
   "route are added, each encoded as the delay rate observed so far. The record loop is written in C and used by "
   "both the single-process and the Spark runs. Merging averages the weights and adds the category counts exactly.")
@@ -277,8 +366,8 @@ H1("4. Dataset")
 table("Datasets", [["Dataset", "Records", "Inputs", "Positive class", "Source"],
       ["Electricity", "45,312", "8 numeric", "UP, 42.5%", "https://www.openml.org/d/151"],
       ["Airlines", "539,383", "4 numeric, +5 categorical in the extension", "Delayed, 44.5%", "https://www.openml.org/d/1169"],
-      ["SEA", "100,000", "3 numeric", "35.7%", "generated by data.py"],
-      ["Hyperplane", "100,000", "10 numeric", "50.1%", "generated by data.py"]], [1.0, 0.7, 1.45, 0.95, 2.3])
+      ["SEA", "100,000", "3 numeric", "35.7%", "data.py, concept as in " + cite("moa")],
+      ["Hyperplane", "100,000", "10 numeric", "50.1%", "data.py, concept as in " + cite("moa")]], [1.0, 0.7, 1.45, 0.95, 2.3])
 H2("4.1 Description")
 bullets("Electricity: predict whether an electricity market price goes up or down. Inputs include date, day, period, prices, demands and transfer.",
         "Airlines: predict whether a flight is delayed. Numeric inputs are flight number, day of week, time and length.",
@@ -304,19 +393,20 @@ table("Settings chosen on the first 10% of each stream",
       [[NICE[n], params[n]["C"], params[n]["gamma"], fparams[n]["lr_rff"], fparams[n]["lr_lin"], fparams[n]["eta"]] for n in NAMES],
       [1.3, 0.6, 0.9, 1.7, 0.95, 0.95])
 H2("5.1 Protocol and metrics")
-T("Evaluation is prequential: every record is predicted before its label is used.")
+T("Evaluation is prequential " + cite("preq") + ": every record is predicted before its label is used.")
 table("Metrics", [["Metric", "Meaning"], ["Accuracy", "Share of correct predictions; error rate = 1 - accuracy"],
       ["Throughput", "Records processed per second"], ["Latency", "Time for one micro-batch (median and 95th percentile)"],
       ["Merge time", "Time to merge the partition models"], ["Worker memory", "Peak memory of a Python worker"]], [1.6, 4.8])
 H2("5.2 How to run")
 code("./setup.sh\n./run.sh data.py\n./run.sh experiments.py accuracy\n./run.sh experiments.py spark\n"
      "./run.sh drift_experiments.py\n./run.sh fast_experiments.py\n./run.sh fast_experiments.py spark\n"
-     "./run.sh split_learners.py\n./run.sh audit.py\n./run.sh speed_scda.py\n./run.sh make_figures.py\npython build_report.py <commit>")
+     "./run.sh split_learners.py\n./run.sh audit.py\n./run.sh speed_scda.py\n./run.sh make_figures.py\npython report/build_report.py <commit>")
 H2("5.3 Correctness checks")
 T("Three test programs check the code. Their actual output from the final run is shown below. They use small "
   "random inputs, so the accuracies they print are not project results.")
 for name in ("test_scda.py", "test_fast.py", "test_recovery.py"):
-    lines = [l for l in (LOG / f"{name}.txt").read_text().splitlines() if l.strip()]
+    lines = [l for l in (LOG / f"{name}.txt").read_text().splitlines()
+             if re.match(r"(recency|recovery|all checks)", l)]  # result lines only
     code(f"$ ./run.sh {name}\n" + "\n".join(lines[-4:]))
 bullets("The fixed-size model matches a direct calculation that stores all slack values, and one partition equals sequential learning.",
         "The enclosing merge contains every local ball.", "The C loop matches the Python SCDA-III.",
@@ -534,17 +624,30 @@ table("Repository (private)", [["Item", "Detail"],
       ["Commit with code and results", commit]], [2.0, 4.4])
 T("Result tables are in results/tables, charts in results/figures, the values behind them in results/values, and the output of the runs in results/logs.")
 
+d.add_page_break()  # keep the reference list together
 H1("References")
-bullets("Hu, L., Li, W., Lu, Y., & Hu, C. (2024). Scalable concept drift adaptation for stream data mining. Complex & Intelligent Systems, 10(5), 6725-6743. https://doi.org/10.1007/s40747-024-01524-x",
-        "Rai, P., Daumé III, H., & Venkatasubramanian, S. (2009). Streamed learning: one-pass SVMs. arXiv:0908.0572",
-        "Zhang, B., Lu, J., Song, Y., & Zhang, G. (2025). A multistream concept drift handling framework via data sharing. IEEE Transactions on Cybernetics, 55(12), 5989-6000. https://doi.org/10.1109/TCYB.2025.3605663",
-        "Wang, K., Lu, J., & Liu, A. (2025). Adaptive information fusion-based concept drift learning for evolving multiple data streams. IEEE Transactions on Knowledge and Data Engineering, 37(12), 6863-6876. https://doi.org/10.1109/TKDE.2025.3610184",
-        "Chen, X., Wang, S., Zhang, T., Yang, G., & Yang, Y. (2026). Virtual concept drift detection and adaptation in federated data stream learning. International Journal of Data Science and Analytics, 21(1), 46. https://doi.org/10.1007/s41060-025-00953-2",
-        "Herodotou, H., Chatzakou, D., & Kourtellis, N. (2020). A streaming machine learning framework for online aggression detection on Twitter. IEEE International Conference on Big Data. arXiv:2006.10104",
-        "Lodi, S., Ñanculef, R., & Sartori, C. (2010). Single-pass distributed learning of multi-class SVMs using core-sets. SIAM International Conference on Data Mining. https://doi.org/10.1137/1.9781611972801.23",
-        "Notarstefano, G. (2017). A core-set approach for distributed quadratic programming in big-data classification. arXiv:1702.04538",
-        "OpenML datasets: electricity (https://www.openml.org/d/151), airlines (https://www.openml.org/d/1169)")
+assert len(cited) == len(SOURCES), sorted(set(SOURCES) - set(cited))  # every entry is cited in the text
+for n, key in enumerate(cited, 1):
+    p = d.add_paragraph(f"[{n}]\t{SOURCES[key]}")
+    p.paragraph_format.left_indent, p.paragraph_format.first_line_indent = Inches(0.45), Inches(-0.45)
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(0.45))
+    p.paragraph_format.line_spacing = 1.25
 
 Path(out).parent.mkdir(exist_ok=True)
 d.save(out)
+try:
+    import win32com.client
+    word = win32com.client.DispatchEx("Word.Application")
+    try:
+        doc = word.Documents.Open(str(Path(out).resolve()))
+        for style, before in ((-20, 8), (-21, 0)):  # Word's own TOC 1 and TOC 2 styles
+            fmt = doc.Styles(style).ParagraphFormat
+            fmt.SpaceBefore, fmt.SpaceAfter, fmt.LineSpacingRule = before, 4, 1  # 1 = one and a half lines
+        doc.TablesOfContents(1).Update()
+        doc.Save()
+        doc.Close()
+    finally:
+        word.Quit()
+except ImportError:
+    print("Microsoft Word not available: open the file and press F9 on the table of contents")
 print("saved", out, count)

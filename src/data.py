@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-DIR = Path(__file__).parent / "data"
+DIR = Path(__file__).resolve().parents[1] / "data"
 OPENML = {"electricity": 151, "airlines": 1169}
 # numeric columns only, as in the base paper ("symbolic features were excluded")
 COLUMNS = {

@@ -20,7 +20,7 @@ import fast
 import fast_experiments as fe
 import scda
 
-R = Path(__file__).parent / "results" / "tables"
+R = Path(__file__).resolve().parents[1] / "results" / "tables"
 FIG, VAL = R.parent / "figures", R.parent / "values"
 FIG.mkdir(exist_ok=True)
 VAL.mkdir(exist_ok=True)
@@ -97,10 +97,10 @@ def diagram(name, height, boxes, arrows, extra=None):
     ax.axis("off")
     for x, y, w, h, text, blue in boxes:
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.6,rounding_size=2",
-                                    fc="#e3eefb" if blue else "#f1f0ec", ec=COLORS[0] if blue else "#8a897f", lw=1.2))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=9.2)
+                                    fc="#e3eefb" if blue else "#f1f0ec", ec="black", lw=1.2))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=9.2, color="black")
     for a, b in arrows:
-        ax.annotate("", xy=b, xytext=a, arrowprops=dict(arrowstyle="-|>", color="#55544e", lw=1.2))
+        ax.annotate("", xy=b, xytext=a, arrowprops=dict(arrowstyle="-|>", color="black", lw=1.2))
     if extra:
         extra(ax)
     save(fig, name)
@@ -122,8 +122,8 @@ def pipeline_diagrams():
         arrows += [((50, 62.4), (x + 11, 56.8)), ((x + 11, 43.4), (50, 35.8))]
 
     def loop(ax):
-        ax.plot([80.6, 96, 96], [30.5, 30.5, 67], color="#55544e", lw=1.2)
-        ax.annotate("", xy=(80.8, 67), xytext=(96, 67), arrowprops=dict(arrowstyle="-|>", color="#55544e"))
+        ax.plot([80.6, 96, 96], [30.5, 30.5, 67], color="black", lw=1.2)
+        ax.annotate("", xy=(80.8, 67), xytext=(96, 67), arrowprops=dict(arrowstyle="-|>", color="black"))
         ax.text(98, 49, "next micro-batch", rotation=90, ha="center", va="center", fontsize=9)
         ax.text(66.5, 50, "...", fontsize=14, ha="center")
 
@@ -131,7 +131,7 @@ def pipeline_diagrams():
 
     experts = [(1, "SCDA-III\n3 kernel widths", True), (26, "Logistic learner\nsame 3 feature sets", True),
                (51, "Linear logistic\nlearner", True), (76, "Previous\nlabel", True)]
-    boxes = [(25, 50, 50, 7, "New record (numeric columns, plus delay rates for Airlines)", False),
+    boxes = [(18, 50, 64, 7, "New record (numeric columns, plus delay rates for Airlines)", False),
              *[(x, 31, 21, 11, text, blue) for x, text, blue in experts],
              (20, 15, 60, 8, "Hedge: weighted vote of 8 experts = prediction", False),
              (20, 1, 60, 8, "True label arrives: every expert learns,\nwrong experts lose weight", False)]
