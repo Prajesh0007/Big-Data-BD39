@@ -1,0 +1,3 @@
+label,SCDA-III,"data split, 8 partitions","learners split, 3 widths","learners split, 12 widths"
+SEA (5 new seeds),99.43111111111111,99.242,99.54777777777778,99.58222222222221
+Hyperplane (5 new seeds),92.92488888888887,93.0368888888889,93.6397777777778,93.54711111111112

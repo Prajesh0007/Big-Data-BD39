@@ -44,6 +44,21 @@ params = json.loads((R / "params.json").read_text())
 fparams = json.loads((R / "fast_params.json").read_text())
 audit = (R / "audit.txt").read_text()
 pc = lambda v: f"{100 * v:.1f}"
+split = pd.read_csv(R / "split_accuracy.csv").set_index("data")
+fresh = pd.read_csv(R / "split_fresh.csv")
+ssp = pd.read_csv(R / "split_speed.csv")
+rate = ssp.groupby(["panel", "engine"]).records_per_s.median()
+# speed-up of each trial: Spark against one process, same panel
+first = pd.read_csv(R / "split_speed_first_session.csv")
+rate1 = first.groupby(["panel", "engine"]).records_per_s.median()
+salone = pd.read_csv(R / "split_scda_one_process.csv").records_per_s
+per_trial = pd.concat([first.assign(session=1), ssp.assign(session=2)]).pivot(
+    index=["panel", "session", "trial"], columns="engine", values="records_per_s")
+gain = (per_trial["spark"] / per_trial["one process"]).groupby("panel").agg(["min", "max"])
+over = lambda panel: f"{gain['min'][panel]:.1f} to {gain['max'][panel]:.1f}"
+fmean = fresh.groupby("data")[["paper_scda3", "data_split_8", "learner_split_3", "learner_split_12"]].mean()
+wins = {(n, k): int((g[k] > g.paper_scda3).sum()) for n, g in fresh.groupby("data")
+        for k in ("data_split_8", "learner_split_3", "learner_split_12")}
 
 
 def accuracy(name, how, rule, K=8):
@@ -152,6 +167,8 @@ T("Data that arrives continuously often changes its behaviour over time, which i
   f"to {pc(fa.mixture_K8['airlines'])}% and on a long stream ran "
   f"{lo_now:.1f} to {hi_now:.1f} times faster on Spark (4 to 16 partitions) than the same model in one process, "
   "with no consistent speed lead over SCDA alone. "
+  "A second extension splits the learners across Spark tasks instead of the data: it gives practically the same "
+  f"predictions as one process and ran {over('12 widths')} times faster than one process for a 12-width panel. "
   "Every number in this report comes from runs of the code in the repository.")
 
 # ------------------------------------------------------------------ 1
@@ -165,7 +182,8 @@ table("Project identification", [
 H2("1.1 Objectives")
 bullets("Reproduce SCDA on a single learner.", "Build partition-local learners on Spark Structured Streaming.",
         "Define and compare rules that merge the local models.", "Measure accuracy, throughput and latency.",
-        "Extension: try to improve accuracy and speed with a mixture of online learners.")
+        "Extension: try to improve accuracy and speed with a mixture of online learners.",
+        "Extension: split the learners, not the data, so that no learner misses any record.")
 H2("1.2 Background in simple words")
 table("Key terms", [["Term", "Meaning"],
       ["Data stream", "Records that keep arriving and are processed once."],
@@ -241,7 +259,16 @@ T("The Hedge method combines the votes. Each mistake lowers an expert's weight b
   "keeps every expert able to recover after a drift. On Airlines the airline, both airports, flight number and "
   "route are added, each encoded as the delay rate observed so far. The record loop is written in C and used by "
   "both the single-process and the Spark runs. Merging averages the weights and adds the category counts exactly.")
-H2("3.7 Drift alarm and self-adjusting merging")
+H2("3.7 Splitting the learners instead of the data")
+T("In the pipeline above each worker sees only part of the data. Here every Spark task receives every record of "
+  "the micro-batch, in order, but holds only the learners of one kernel width (one SCDA-III and one logistic "
+  "learner). The linear learner and the previous label are computed alongside. Each task returns its votes and the "
+  "driver applies the Hedge method record by record. Learner states are never merged. We tested the 3 widths used "
+  "above and 12 widths spaced evenly on a logarithmic scale from 0.05 to 4, fixed before any score was looked at.")
+figure("block_split", "Learners split across Spark tasks", 5.6)
+T("This is a known way of running an ensemble in parallel, not a new algorithm. The implementation is a prototype: "
+  "plain Spark tasks reading local files, without Structured Streaming or checkpoints.")
+H2("3.8 Drift alarm and self-adjusting merging")
 T("We also tested raising an alarm when a batch looks unusual compared with recent batches, using either the "
   "error rate or the disagreement between partition models. After an alarm the batch is merged 8 times instead of once.")
 
@@ -284,7 +311,7 @@ table("Metrics", [["Metric", "Meaning"], ["Accuracy", "Share of correct predicti
 H2("5.2 How to run")
 code("./setup.sh\n./run.sh data.py\n./run.sh experiments.py accuracy\n./run.sh experiments.py spark\n"
      "./run.sh drift_experiments.py\n./run.sh fast_experiments.py\n./run.sh fast_experiments.py spark\n"
-     "./run.sh audit.py\n./run.sh speed_scda.py\n./run.sh make_figures.py\npython build_report.py <commit>")
+     "./run.sh split_learners.py\n./run.sh audit.py\n./run.sh speed_scda.py\n./run.sh make_figures.py\npython build_report.py <commit>")
 H2("5.3 Correctness checks")
 T("Three test programs check the code. Their actual output from the final run is shown below. They use small "
   "random inputs, so the accuracies they print are not project results.")
@@ -293,6 +320,7 @@ for name in ("test_scda.py", "test_fast.py", "test_recovery.py"):
     code(f"$ ./run.sh {name}\n" + "\n".join(lines[-4:]))
 bullets("The fixed-size model matches a direct calculation that stores all slack values, and one partition equals sequential learning.",
         "The enclosing merge contains every local ball.", "The C loop matches the Python SCDA-III.",
+        "Splitting the learners gives the same votes; at most a rare rounding tie changes a final prediction.",
         "A run stopped by a crash and restarted from its checkpoint gives the same predictions.")
 
 # ------------------------------------------------------------------ 6
@@ -427,7 +455,38 @@ T(f"SCDA-III alone in one NumPy process, with data already in memory, did {ref.m
   f"Both have nearly the same accuracy on this stream ({pc(g.acc[('spark', 4)])}% and {pc(alone.accuracy.median())}%), "
   "so higher accuracy and higher speed were not shown on the same data.")
 
-H2("6.9 Summary of findings")
+H2("6.9 Splitting the learners instead of the data")
+table("Accuracy (%) on the last 90% of each stream",
+      [["Stream", "SCDA-III", "Data split, 8 partitions", "Learners split, 3 widths", "Learners split, 12 widths"]] +
+      [[NICE[n], pc(split.paper_scda3[n]), pc(fa.mixture_K8[n]), pc(split.panel_3_widths[n]), pc(split.panel_12_widths[n])] for n in NAMES],
+      [1.3, 1.0, 1.35, 1.35, 1.35])
+figure("split_accuracy", "SCDA-III, data split and learner split")
+table("Synthetic streams with five unused seeds each: mean accuracy (%) and streams on which SCDA-III is beaten",
+      [["Stream", "SCDA-III", "Data split, 8 partitions", "Learners split, 3 widths", "Learners split, 12 widths"]] +
+      [[NICE[n], f"{100 * fmean.paper_scda3[n]:.2f}"] +
+       [f"{100 * fmean[k][n]:.2f} ({wins[n, k]} of 5)" for k in ("data_split_8", "learner_split_3", "learner_split_12")]
+       for n in ("sea", "hyperplane")], [1.3, 1.0, 1.35, 1.35, 1.35])
+figure("split_fresh", "Five unused seeds of each synthetic stream")
+T("The gain over SCDA-III is large on Airlines, about 2 points on Electricity and under 1 point on the synthetic "
+  "streams, which have no label noise. It comes from the panel of learners and the extra columns, not from SCDA. "
+  "Using 12 widths instead of 3 changed accuracy very little.")
+table("Speed on 2,000,000 Hyperplane records, micro-batch 500,000: median of 3 trials in each of two sessions (thousand records/s)",
+      [["Panel", "First: one process", "First: Spark", "Second: one process", "Second: Spark", "Spark faster by, all 6 trials"]] +
+      [[w, f"{rate1[w, 'one process'] / 1000:.0f}", f"{rate1[w, 'spark'] / 1000:.0f}", f"{rate[w, 'one process'] / 1000:.0f}",
+        f"{rate[w, 'spark'] / 1000:.0f}", over(w) + " times"] for w in ("3 widths", "12 widths")],
+      [1.0, 1.0, 0.8, 1.1, 0.9, 1.6])
+figure("split_speed", "Speed with the learners split, second session (bars show the range)")
+T(f"Accuracy on this stream was {pc(ssp[ssp.panel == '3 widths'].accuracy.median())}% with 3 widths and "
+  f"{pc(ssp[ssp.panel == '12 widths'].accuracy.median())}% with 12, the same in one process and on Spark. The heavier "
+  "panel gains more from Spark. The laptop was slower and busier in the second session, so absolute speeds and "
+  "speed-up factors differ a lot between sessions.")
+T(f"In the second session SCDA-III alone in one process did {salone.median() / 1000:.0f} thousand records/s (range "
+  f"{salone.min() / 1000:.0f} to {salone.max() / 1000:.0f}). The 12-width panel on Spark was slower than that. The "
+  "3-width panel on Spark was faster by the medians in this session, but other sessions did not show a consistent "
+  "lead, so none is claimed. These timings are not comparable with the data-split speed test, which used Structured "
+  "Streaming with checkpoints.")
+
+H2("6.10 Summary of findings")
 table("What was and was not shown", [["Question", "Answer"],
       ["Can SCDA run on Spark without losing accuracy?", "Nearly, with time slices and averaging, up to 8 partitions."],
       ["Does a guaranteed merge help?", "No. It lowers accuracy badly."],
@@ -435,7 +494,9 @@ table("What was and was not shown", [["Question", "Answer"],
       ["Does disagreement detect drift better?", "No. The error rate is better."],
       ["Is the mixture more accurate?", "Clearly on Airlines, slightly on Electricity, not on synthetic data at 8 partitions."],
       ["Is it faster than one process?", f"Than the same model, yes on a long stream ({lo_now:.1f} to {hi_before:.1f} times over two sessions). Than SCDA alone, not consistently."],
-      ["Is the gain due to SCDA?", "No."]], [3.0, 3.4])
+      ["Is the gain due to SCDA?", "No."],
+      ["Does splitting learners keep one-process accuracy?", "Yes, up to rare rounding ties."],
+      ["Does splitting learners speed things up?", f"Against the same panel: {over('3 widths')} times (3 widths), {over('12 widths')} times (12 widths). Not against SCDA alone."]], [3.0, 3.4])
 
 # ------------------------------------------------------------------ 7
 H1("7. Limitations")
@@ -447,6 +508,9 @@ bullets("All tests ran on one laptop in Spark local mode, not on a multi-node cl
         "No comparison was made with standard stream learners such as Hoeffding Tree, or with plain Python multiprocessing.",
         "Event-time watermarks are not implemented; the replayed data has no event times.",
         "Crash recovery was tested for distributed SCDA, not for the mixture.",
+        "Per-partition drift detection was not built; the drift alarm runs on the driver.",
+        "The learner-split version is a prototype without Structured Streaming or checkpoints.",
+        "The synthetic streams have no label noise, and the gains on them are small.",
         "Throughput figures vary between runs. The speed test stopped unexpectedly on a 5,000,000-record stream on this machine; the cause was not confirmed.")
 
 # ------------------------------------------------------------------ 8
@@ -456,7 +520,9 @@ T("We reproduced SCDA and ran it on Spark Structured Streaming with partition-lo
   "8 partitions, while a merge rule that guarantees enclosure damages drift adaptation. Partitioning did not speed "
   "up SCDA. A weighted mixture of simple online learners was clearly more accurate on Airlines and slightly on "
   f"Electricity. On a long stream it ran {lo_now:.1f} to {hi_before:.1f} times faster on Spark than the same model in one "
-  "process over two test sessions, but not consistently faster than SCDA alone.")
+  "process over two test sessions, but not consistently faster than SCDA alone. Splitting the learners instead of "
+  f"the data kept one-process predictions and, for 12 widths, ran {over('12 widths')} times faster than one process. "
+  "Both extensions are improvements built from known techniques, not new algorithms.")
 H2("8.1 Future work")
 bullets("Run on a multi-node cluster.", "Handle labels that arrive late.",
         "Compare with standard stream learners.", "Find a guaranteed merge rule that keeps the ball small enough to learn.")

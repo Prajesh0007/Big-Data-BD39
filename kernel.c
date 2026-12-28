@@ -8,7 +8,7 @@
 #define COEF 0.999
 #define MAXH 128
 #define MAXF 32
-#define MAXE 16
+#define MAXE 64
 
 typedef struct {
     int n, f, c, h, g;           /* records, numeric cols, categorical cols, RFF pairs, widths */
@@ -26,6 +26,7 @@ typedef struct {
     double *count;               /* table x 2: positives, total */
     int *last;                   /* previous label, 0 = none yet */
     signed char *pred;           /* out */
+    signed char *votes;          /* out, optional: n x (2g + 2) */
 } Job;
 
 static void rff(const double *omega, const double *z, int d, int h, double *phi) {
@@ -108,6 +109,9 @@ void run(Job *job) {
         vote[2 * g] = b >= 0 ? 1 : -1;
         vote[2 * g + 1] = *job->last >= 0 ? 1 : -1;
 
+        if (job->votes)
+            for (int e = 0; e < experts; e++) job->votes[i * experts + e] = (signed char)vote[e];
+
         double best = job->hedge[0];
         for (int e = 1; e < experts; e++) best = fmax(best, job->hedge[e]);
         double sum = 0.0;
@@ -129,5 +133,22 @@ void run(Job *job) {
             t[1] += 1;
         }
         *job->last = job->y[i];
+    }
+}
+
+/* The Hedge step of run(), on votes computed elsewhere (learners split across workers). */
+void combine(int n, int experts, const signed char *votes, const signed char *y, double eta,
+             double *hedge, signed char *pred) {
+    for (int i = 0; i < n; i++) {
+        const signed char *vote = votes + (long)i * experts;
+        double best = hedge[0];
+        for (int e = 1; e < experts; e++) best = fmax(best, hedge[e]);
+        double sum = 0.0;
+        for (int e = 0; e < experts; e++) sum += exp(hedge[e] - best) * vote[e];
+        pred[i] = sum >= 0 ? 1 : -1;
+        for (int e = 0; e < experts; e++) {
+            if (vote[e] != y[i]) hedge[e] -= eta;
+            hedge[e] = fmax(hedge[e] - best, -6.0);
+        }
     }
 }

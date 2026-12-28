@@ -34,7 +34,7 @@ class _Job(ct.Structure):
     _fields_ = [(k, ct.c_int) for k in ("n", "f", "c", "h", "g")] + [
         (k, _P) for k in ("x", "cat", "y", "omega", "C")] + [
         (k, ct.c_double) for k in ("lr_rff", "lr_lin", "eta", "prior")] + [
-        (k, _P) for k in ("ball", "beta", "logit", "linear", "hedge", "count", "last", "pred")]
+        (k, _P) for k in ("ball", "beta", "logit", "linear", "hedge", "count", "last", "pred", "votes")]
 
 
 _lib = None
@@ -62,7 +62,7 @@ class Model:
             "count": np.zeros((max(self.table, 1), 2)), "last": np.zeros(1, np.int32),
         }
 
-    def learn(self, state, X, cat, y):
+    def learn(self, state, X, cat, y, votes=None):
         """Test-then-train on the records in order. Returns (new state, predictions)."""
         global _lib
         _lib = _lib or _library()
@@ -76,6 +76,8 @@ class Model:
         for name, array in [("x", x), ("cat", codes), ("y", y), ("omega", self.omega), ("C", self.C),
                             ("pred", pred), *state.items()]:
             setattr(job, name, array.ctypes.data)
+        if votes is not None:
+            job.votes = votes.ctypes.data
         job.lr_rff, job.lr_lin, job.eta, job.prior = self.lr_rff, self.lr_lin, self.eta, self.prior
         _lib.run(ct.byref(job))
         return state, pred

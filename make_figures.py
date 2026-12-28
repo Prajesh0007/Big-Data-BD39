@@ -259,6 +259,39 @@ def drift():
          "accuracy (%)", (0, 112), size=(9.6, 3.6))
 
 
+def learner_split():
+    records = (18, 50, 64, 7, "Micro-batch: every task gets all the records, in order", False)
+    tasks = [(x, 31, 22, 11, f"Spark task {k}\nlearners of\nkernel width {k}", True) for x, k in ((6, "1"), (39, "2"), (72, "K"))]
+    boxes = [records, *tasks, (20, 15, 60, 8, "Driver: Hedge combines all the votes, record by record", False),
+             (20, 1, 60, 8, "Prediction; learner states kept for the next micro-batch", False)]
+    arrows = [((50, 49.4), (x + 11, 42.8)) for x in (6, 39, 72)] + [((x + 11, 30.4), (50, 23.8)) for x in (6, 39, 72)]
+    diagram("block_split", 58, boxes, arrows + [((50, 14.4), (50, 9.8))])
+
+    a = pd.read_csv(R / "split_accuracy.csv").set_index("data").loc[NAMES]
+    old = pd.read_csv(R / "fast_accuracy.csv").set_index("data").loc[NAMES]
+    bars("split_accuracy", list(NICE.values()),
+         {"SCDA-III": (100 * a.paper_scda3).tolist(), "data split, 8 partitions": (100 * old.mixture_K8).tolist(),
+          "learners split, 3 widths": (100 * a.panel_3_widths).tolist(),
+          "learners split, 12 widths": (100 * a.panel_12_widths).tolist()},
+         "accuracy (%)", (0, 112), size=(9.6, 3.6))
+    f = pd.read_csv(R / "split_fresh.csv").groupby("data").mean().loc[["sea", "hyperplane"]]
+    columns = {"SCDA-III": "paper_scda3", "data split, 8 partitions": "data_split_8",
+               "learners split, 3 widths": "learner_split_3", "learners split, 12 widths": "learner_split_12"}
+    bars("split_fresh", ["SEA\n(5 new seeds)", "Hyperplane\n(5 new seeds)"],
+         {k: (100 * f[v]).tolist() for k, v in columns.items()}, "mean accuracy (%)", (0, 112), size=(8.4, 3.6))
+
+    s = pd.read_csv(R / "split_speed.csv")
+    alone = pd.read_csv(R / "split_scda_one_process.csv").records_per_s
+    groups = [alone] + [s[(s.panel == p) & (s.engine == e)].records_per_s
+                        for p in ("3 widths", "12 widths") for e in ("one process", "spark")]
+    mid = [g.median() / 1000 for g in groups]
+    spread = np.array([[g.median() - g.min() for g in groups], [g.max() - g.median() for g in groups]]) / 1000
+    bars("split_speed", ["SCDA alone\none process", "3 widths\none process", "3 widths\nSpark",
+                         "12 widths\none process", "12 widths\nSpark"],
+         {"median, with min-max": mid}, "thousand records/s", (0, 1.25 * max(g.max() for g in groups) / 1000),
+         "{:.0f}", errors=spread)
+
+
 def mixture():
     a = pd.read_csv(R / "fast_accuracy.csv").set_index("data").loc[NAMES]
     bars("mixture_accuracy", list(NICE.values()),
@@ -301,5 +334,6 @@ if __name__ == "__main__":
     spark_speed()
     drift()
     mixture()
+    learner_split()
     streams()
     print(len(list(FIG.glob("*.png"))), "figures,", len(list(VAL.glob("*.csv"))), "value files")

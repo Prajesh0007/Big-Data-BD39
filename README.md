@@ -18,6 +18,7 @@ Needs Linux or WSL with Hadoop (HDFS configured), Java 17 and GCC. From the proj
 ./run.sh experiments.py accuracy  # also: spark, plots
 ./run.sh drift_experiments.py     # also: spark
 ./run.sh fast_experiments.py      # also: spark
+./run.sh split_learners.py        # learners split across Spark tasks
 ./run.sh audit.py                 # checks of the assumptions behind the numbers
 ./run.sh speed_scda.py            # one-process SCDA speed
 ./run.sh make_figures.py          # all report charts
@@ -31,6 +32,7 @@ python build_report.py <commit>   # Word report (needs python-docx)
 | `scda.py` | SCDA-I/II/III, StreamSVM, merge rules |
 | `spark_job.py` | distributed SCDA with HDFS checkpoints |
 | `kernel.c`, `fast.py`, `fast_job.py` | the expert mixture |
+| `split_learners.py` | the same learners, split across Spark tasks instead of the data |
 | `data.py` | the four streams |
 | `results/` | `tables/`, `figures/`, chart `values/`, run output `logs/` |
 
@@ -42,5 +44,7 @@ python build_report.py <commit>   # Word report (needs python-docx)
 - The mixture is clearly more accurate on Airlines and slightly on Electricity, but not on the
   synthetic streams at 8 partitions. On a long stream it runs faster on Spark than the same model in
   one process, but not consistently faster than SCDA alone.
+- Splitting the learners instead of the data gives practically one-process predictions; a 12-width panel
+  ran 1.5 to 4.0 times faster on Spark than in one process over two sessions. A prototype, not a new algorithm.
 - Everything was measured on one machine. The mixture assumes each label arrives before the next
   record.

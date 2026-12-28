@@ -1,0 +1,6 @@
+label,"median, with min-max"
+SCDA alone one process,49.095
+3 widths one process,62.222170193426884
+3 widths Spark,80.88324797319267
+12 widths one process,17.159077012494595
+12 widths Spark,32.33245194999259

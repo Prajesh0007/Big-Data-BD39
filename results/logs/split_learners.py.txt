@@ -1,0 +1,18 @@
+electricity predictions differing from the one-loop panel: 0
+{'data': 'electricity', 'paper_scda3': np.float64(0.850739314877026), 'panel_3_widths': 0.867806086167578, 'panel_12_widths': 0.870503420710625}
+airlines predictions differing from the one-loop panel: 0
+{'data': 'airlines', 'paper_scda3': np.float64(0.5753566315442532), 'panel_3_widths': 0.6662835130653318, 'panel_12_widths': 0.6656305039705837}
+sea predictions differing from the one-loop panel: 0
+{'data': 'sea', 'paper_scda3': np.float64(0.9946777777777778), 'panel_3_widths': 0.9945111111111111, 'panel_12_widths': 0.9954888888888889}
+hyperplane predictions differing from the one-loop panel: 1
+{'data': 'hyperplane', 'paper_scda3': np.float64(0.9403444444444444), 'panel_3_widths': 0.9462333333333334, 'panel_12_widths': 0.9453222222222222}
+{'data': 'sea', 'seed': 1, 'paper_scda3': 0.9943777777777778, 'data_split_8': 0.9927666666666667, 'learner_split_3': 0.9961111111111111, 'learner_split_12': 0.9960222222222223}
+{'data': 'sea', 'seed': 2, 'paper_scda3': 0.9943777777777778, 'data_split_8': 0.9921555555555556, 'learner_split_3': 0.9952666666666666, 'learner_split_12': 0.9958888888888889}
+{'data': 'sea', 'seed': 3, 'paper_scda3': 0.9933444444444445, 'data_split_8': 0.9928444444444444, 'learner_split_3': 0.9945444444444445, 'learner_split_12': 0.9954222222222222}
+{'data': 'sea', 'seed': 4, 'paper_scda3': 0.9951333333333333, 'data_split_8': 0.9917, 'learner_split_3': 0.9961555555555556, 'learner_split_12': 0.9962666666666666}
+{'data': 'sea', 'seed': 5, 'paper_scda3': 0.9943222222222222, 'data_split_8': 0.9926333333333334, 'learner_split_3': 0.9953111111111111, 'learner_split_12': 0.9955111111111111}
+{'data': 'hyperplane', 'seed': 1, 'paper_scda3': 0.9289555555555555, 'data_split_8': 0.9284333333333333, 'learner_split_3': 0.9371444444444444, 'learner_split_12': 0.9360444444444445}
+{'data': 'hyperplane', 'seed': 2, 'paper_scda3': 0.9210888888888888, 'data_split_8': 0.9152666666666667, 'learner_split_3': 0.9274, 'learner_split_12': 0.9263444444444444}
+{'data': 'hyperplane', 'seed': 3, 'paper_scda3': 0.9393333333333334, 'data_split_8': 0.9420666666666667, 'learner_split_3': 0.9444222222222223, 'learner_split_12': 0.9435888888888889}
+{'data': 'hyperplane', 'seed': 4, 'paper_scda3': 0.9288777777777778, 'data_split_8': 0.9391444444444444, 'learner_split_3': 0.9393777777777778, 'learner_split_12': 0.9382777777777778}
+{'data': 'hyperplane', 'seed': 5, 'paper_scda3': 0.9279888888888889, 'data_split_8': 0.9269333333333334, 'learner_split_3': 0.9336444444444445, 'learner_split_12': 0.9331}
