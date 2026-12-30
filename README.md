@@ -22,7 +22,7 @@ Needs Linux or WSL with Hadoop (HDFS configured), Java 17 and GCC. From the proj
 ./run.sh audit.py                 # checks of the assumptions behind the numbers
 ./run.sh speed_scda.py            # one-process SCDA speed
 ./run.sh make_figures.py          # all report charts
-python report/build_report.py <commit>   # Word report (needs python-docx)
+<commit>   
 ```
 
 ## Layout
